@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email == 'denisraufi@ditari.app'; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function approved() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && profile().disabled != true;
+    }
+
+    // Pikat e ditarit: vetëm për llogaritë e krijuara nga admini dhe aktive
+    match /config/pikat {
+      allow read: if approved() || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Llogaritë: i krijon dhe i menaxhon vetëm admini.
+    // Personi mund të lexojë llogarinë e vet dhe vetëm të shënojë që e ndryshoi fjalëkalimin.
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChange'])
+        && request.resource.data.mustChange == false
+      );
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

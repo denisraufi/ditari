@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ditari · Admin</title>
+<link rel="icon" href="ditari.png">
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#2b2620;--muted:#7a7064;--line:#e4ddd0;--accent:#8a5a2b;--accent-soft:#f1e5d6;--ok:#3f7d4e;--bad:#b3261e}
+@media (prefers-color-scheme: dark){:root{--bg:#1b1916;--card:#24211d;--ink:#ece6dc;--muted:#a59a8b;--line:#3a352e;--accent:#d6a06a;--accent-soft:#3a2f24;--ok:#7cc08c;--bad:#f2867c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 60px}
+h1{font:700 1.35rem Georgia,serif;margin:0 0 4px}
+h2{font:700 1.05rem Georgia,serif;margin:0 0 10px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+input{font:15px system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+button{font:14px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>input{flex:1;min-width:150px}
+.msg{min-height:1.3em;font-size:13px;margin:8px 0 0}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.tag{font-size:12px;border-radius:20px;padding:2px 8px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tag.off{background:#f6dcd9;color:var(--bad)}
+.newpw{font:600 15px ui-monospace,monospace;background:var(--accent-soft);padding:10px 12px;border-radius:9px;margin-top:10px;user-select:all}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ditari · Admin</h1>
+  <p class="sub">Krijimi dhe menaxhimi i llogarive të ditarit.</p>
+
+  <div id="loginCard" class="card hidden">
+    <h2>Hyr si administrator</h2>
+    <form id="loginForm" class="row">
+      <input id="lu" placeholder="Emri i përdoruesit" autocomplete="username" autocapitalize="none">
+      <input id="lp" type="password" placeholder="Fjalëkalimi" autocomplete="current-password">
+      <button class="main">Hyr</button>
+    </form>
+    <p class="msg" id="loginMsg"></p>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;color:var(--muted);font-size:13px">Herën e parë: krijo llogarinë e administratorit</summary>
+      <form id="setupForm" style="margin-top:10px">
+        <p class="sub" style="margin:0 0 8px">Emri i përdoruesit: <b id="adminName"></b>. Zgjidh vetë fjalëkalimin.</p>
+        <div class="row">
+          <input id="sp1" type="password" placeholder="Fjalëkalimi (të paktën 6)" autocomplete="new-password">
+          <input id="sp2" type="password" placeholder="Përsërite" autocomplete="new-password">
+          <button class="main">Krijo</button>
+        </div>
+        <p class="msg" id="setupMsg"></p>
+      </form>
+    </details>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span>Ke hyrë si <b id="who"></b></span>
+        <span class="row"><a href="./" style="color:var(--accent);font-size:14px">Hap ditarin</a><button id="logout">Dil</button></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Shto person</h2>
+      <form id="addForm" class="row">
+        <input id="nu" placeholder="Emri i përdoruesit (p.sh. arta.k)" autocapitalize="none" spellcheck="false">
+        <button class="main">Krijo llogarinë</button>
+      </form>
+      <p class="sub" style="margin:8px 0 0">Shkronja të vogla, numra, pikë, viza. Fjalëkalimi i hyrjes së parë është 1957 për të gjithë; personi e ndryshon menjëherë pas hyrjes së parë.</p>
+      <div id="created" class="hidden">
+        <p class="msg ok" style="margin-top:12px">Llogaria u krijua. Dërgoja personit këto të dhëna:</p>
+        <div class="newpw" id="createdTxt"></div>
+      </div>
+      <p class="msg" id="addMsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Llogaritë</h2>
+      <table><thead><tr><th>Përdoruesi</th><th>Gjendja</th><th></th></tr></thead><tbody id="list"></tbody></table>
+      <p class="msg" id="listMsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Pikat e ditarit</h2>
+      <p class="sub" style="margin:0 0 10px" id="pikatInfo">…</p>
+      <div class="row">
+        <button id="uploadLocal">Ngarko pikat nga kompjuteri</button>
+        <input type="file" id="uploadFile" accept="application/json" class="hidden">
+        <button id="uploadPick">Ngarko nga skedar…</button>
+      </div>
+      <p class="msg" id="pikatMsg"></p>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+const fb = await import("./fb.js");
+const { A, F, auth, db, ADMIN } = fb;
+const $ = id => document.getElementById(id);
+const msg = (id, t, ok) => { const e = $(id); e.textContent = t; e.className = "msg " + (ok ? "ok" : t ? "bad" : ""); };
+$("adminName").textContent = ADMIN;
+
+// app i dytë: krijon llogari pa e nxjerrë adminin nga llogaria e vet
+const app2 = fb.initializeApp(fb.config, "krijuesi");
+const auth2 = A.getAuth(app2);
+
+
+A.onAuthStateChanged(auth, async user => {
+  if (!user){ $("loginCard").classList.remove("hidden"); $("panel").classList.add("hidden"); return; }
+  if (fb.toUser(user.email) !== ADMIN){
+    msg("loginMsg", "Kjo faqe është vetëm për administratorin."); await A.signOut(auth); return;
+  }
+  $("who").textContent = ADMIN;
+  $("loginCard").classList.add("hidden"); $("panel").classList.remove("hidden");
+  await ensureAdminDoc(user); refresh();
+});
+
+async function ensureAdminDoc(user){
+  const ref = F.doc(db, "users", user.uid);
+  if (!(await F.getDoc(ref)).exists())
+    await F.setDoc(ref, { username: ADMIN, role: "admin", mustChange: false, disabled: false, created: F.serverTimestamp() });
+}
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); msg("loginMsg", "Duke kontrolluar…", true);
+  try{ await fb.signIn(auth, $("lu").value, $("lp").value); msg("loginMsg", ""); }
+  catch(x){ msg("loginMsg", fb.errMsg(x)); }
+};
+$("setupForm").onsubmit = async e => {
+  e.preventDefault();
+  const a = $("sp1").value, b = $("sp2").value;
+  if (a.length < 6) return msg("setupMsg", "Të paktën 6 shkronja.");
+  if (a !== b) return msg("setupMsg", "Dy fjalëkalimet nuk përputhen.");
+  try{ await A.createUserWithEmailAndPassword(auth, fb.toEmail(ADMIN), fb.pw(a)); msg("setupMsg", "U krijua.", true); }
+  catch(x){ msg("setupMsg", fb.errMsg(x)); }
+};
+$("logout").onclick = () => A.signOut(auth);
+
+$("addForm").onsubmit = async e => {
+  e.preventDefault();
+  const u = $("nu").value.trim().toLowerCase();
+  $("created").classList.add("hidden");
+  if (!fb.validUser(u)) return msg("addMsg", "Emri duhet të ketë 3–30 shkronja të vogla, numra, pikë, _ ose -.");
+  if (u === ADMIN) return msg("addMsg", "Ky është emri i administratorit.");
+  msg("addMsg", "Duke krijuar…", true);
+  const pw = fb.FIRST_PW;
+  try{
+    const cred = await A.createUserWithEmailAndPassword(auth2, fb.toEmail(u), fb.pw(pw));
+    await A.signOut(auth2);
+    await F.setDoc(F.doc(db, "users", cred.user.uid), { username: u, role: "user", mustChange: true, disabled: false, created: F.serverTimestamp() });
+    $("createdTxt").innerText = `Adresa: https://denisraufi.github.io/ditari/\nEmri i përdoruesit: ${u}\nFjalëkalimi i hyrjes së parë: ${pw}`;
+    $("created").classList.remove("hidden"); msg("addMsg", ""); $("nu").value = ""; refresh();
+  }catch(x){ msg("addMsg", fb.errMsg(x)); }
+};
+
+async function refresh(){
+  const snap = await F.getDocs(F.collection(db, "users"));
+  const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => a.username.localeCompare(b.username));
+  const tb = $("list"); tb.innerHTML = "";
+  for (const r of rows){
+    const tr = document.createElement("tr");
+    const state = r.role==="admin" ? `<span class="tag">administrator</span>`
+      : r.disabled ? `<span class="tag off">e çaktivizuar</span>`
+      : r.mustChange ? `<span class="tag">pret hyrjen e parë</span>` : `<span class="tag">aktive</span>`;
+    tr.innerHTML = `<td></td><td>${state}</td><td style="text-align:right"></td>`;
+    tr.children[0].textContent = r.username;
+    if (r.role !== "admin"){
+      const b = document.createElement("button");
+      b.textContent = r.disabled ? "Aktivizo" : "Çaktivizo";
+      b.onclick = async () => {
+        if (!r.disabled && !confirm(`Ta çaktivizosh ${r.username}? Nuk do të hyjë më dot në ditar.`)) return;
+        try{ await F.updateDoc(F.doc(db, "users", r.id), { disabled: !r.disabled }); refresh(); }
+        catch(x){ msg("listMsg", fb.errMsg(x)); }
+      };
+      tr.children[2].append(b);
+    }
+    tb.append(tr);
+  }
+  const p = await F.getDoc(F.doc(db, "config", "pikat"));
+  $("pikatInfo").textContent = p.exists()
+    ? `Të ngarkuara · ${JSON.parse(p.data().schema).length} grupe · përditësuar ${p.data().updated?.toDate().toLocaleString("sq-AL") ?? ""}`
+    : "Pikat nuk janë ngarkuar ende. Pa to, askush nuk e sheh ditarin.";
+}
+
+async function upload(text){
+  try{
+    const arr = JSON.parse(text);
+    if (!Array.isArray(arr) || !arr[0]?.parts) throw new Error("Skedari nuk ka formën e pikave.");
+    await F.setDoc(F.doc(db, "config", "pikat"), { schema: JSON.stringify(arr), updated: F.serverTimestamp() });
+    msg("pikatMsg", "Pikat u ngarkuan.", true); refresh();
+  }catch(x){ msg("pikatMsg", fb.errMsg(x)); }
+}
+$("uploadLocal").onclick = async () => {
+  const r = await fetch("pikat.json", { cache: "no-store" }).catch(() => null);
+  if (!r || !r.ok) return msg("pikatMsg", "pikat.json nuk gjendet këtu. Ky buton punon vetëm nga kompjuteri ku ndërtohet ditari.");
+  upload(await r.text());
+};
+$("uploadPick").onclick = () => $("uploadFile").click();
+$("uploadFile").onchange = async e => { const f = e.target.files[0]; if (f) upload(await f.text()); e.target.value = ""; };
+</script>
+</body>
+</html>
