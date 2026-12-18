@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a5a2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ditari">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Ditari Elektronik</title>
+<link rel="icon" href="ditari.png">
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf8; --ink:#2b2620; --muted:#7a7064; --line:#e4ddd0;
+  --accent:#8a5a2b; --accent-soft:#f1e5d6; --ok:#3f7d4e; --ok-soft:#e3f0e5;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#1b1916; --card:#24211d; --ink:#ece6dc; --muted:#a59a8b; --line:#3a352e;
+        --accent:#d6a06a; --accent-soft:#3a2f24; --ok:#7cc08c; --ok-soft:#24352a;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{max-width:860px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:1.25rem;margin:0;letter-spacing:.02em}
+h1 small{display:block;font:12px/1.2 system-ui,sans-serif;color:var(--muted);letter-spacing:0}
+.nav{display:flex;gap:6px;align-items:center;margin-left:auto}
+button,input[type=date]{font:14px system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.tabs{max-width:860px;margin:auto;padding:0 16px 10px;display:flex;gap:6px}
+button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+main{max-width:860px;margin:auto;padding:16px 16px calc(80px + env(safe-area-inset-bottom))}
+.summary{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.badge{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:600 20px system-ui,sans-serif;line-height:1;text-align:center}
+.badge small{display:block;font-size:9px;font-weight:500;margin-top:2px}
+.summary .date{font-size:1.15rem}
+.summary .date::first-letter{text-transform:uppercase}
+.summary .meta{font:13px system-ui,sans-serif;color:var(--muted)}
+details.group{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+details.group>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:10px}
+details.group>summary::-webkit-details-marker{display:none}
+.gtitle{font-weight:700;letter-spacing:.03em}
+.gsub{font:12px system-ui,sans-serif;color:var(--muted)}
+.count{margin-left:auto;font:600 12px system-ui,sans-serif;color:var(--muted);background:var(--bg);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.count.has{color:var(--ok);background:var(--ok-soft)}
+.gbody{padding:0 18px 16px;border-top:1px solid var(--line)}
+h3{font:600 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:16px 0 8px}
+h3 .tag{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);margin-left:6px}
+/* pikat si kujtesë */
+.point{padding:8px 0;border-bottom:1px dashed var(--line)}
+.point:last-child{border-bottom:none}
+.point .ptxt{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:2px 4px;border-radius:8px}
+.point .ptxt:hover{background:var(--bg)}
+.point .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--line);margin-top:9px}
+.point.has .dot{background:var(--ok)}
+.point .ptxt span{flex:1}
+.point .keep{font:12px system-ui,sans-serif;color:var(--muted);font-style:italic}
+.point .add{flex:none;font:12px system-ui,sans-serif;color:var(--accent);margin-top:3px;white-space:nowrap}
+.point.has .add,.point.open .add{display:none}
+.point textarea{margin-top:6px}
+.point:not(.open):not(.has) textarea{display:none}
+.field{margin:8px 0}
+.field label{display:block;font:600 13px system-ui,sans-serif;margin-bottom:4px}
+.field label em{font-weight:400;color:var(--muted)}
+textarea{width:100%;min-height:42px;resize:vertical;font:15px/1.45 Georgia,serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:13px system-ui,sans-serif;padding:8px 14px;border-radius:20px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:.92}
+/* Historiku / përmbledhja */
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.cal-head .m{font-size:1.2rem;margin-right:auto}
+.cal-head .m::first-letter{text-transform:uppercase}
+.periods{display:flex;gap:6px;margin-bottom:12px}
+.periods button{flex:1;padding:10px}
+.cal{max-width:520px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dn{font:600 11px system-ui,sans-serif;color:var(--muted);text-align:center}
+.cal .d{aspect-ratio:1.15;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:13px system-ui,sans-serif}
+.cal .d small{font-size:10px;color:inherit;opacity:.8}
+.cal .d.out{opacity:.35}
+.cal .d.has{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.cal .d.today{outline:2px solid var(--accent)}
+.cal .d.empty{visibility:hidden}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:600 22px system-ui,sans-serif}
+.stat span{font:12px system-ui,sans-serif;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+.card h2{font-size:1.05rem;margin:0 0 4px}
+.card .hint{font:12px system-ui,sans-serif;color:var(--muted);margin:0 0 8px}
+.digest h3{margin-top:18px}
+.digest .item{margin:10px 0 4px;font-weight:700;font-size:14px}
+.digest .note{display:flex;gap:10px;font-size:14px;padding:3px 0}
+.digest .note b{flex:none;width:64px;font:600 12px system-ui,sans-serif;color:var(--muted);padding-top:2px}
+.digest .note span{white-space:pre-wrap}
+.empty-msg{color:var(--muted);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.hidden{display:none}
+@media (max-width:600px){
+  .bar{padding:10px 12px;gap:8px}
+  h1{font-size:1.1rem}
+  .nav{margin-left:0;width:100%}
+  .nav input[type=date]{flex:1}
+  .nav button{padding:9px 14px}
+  .tabs{padding:0 12px 10px}.tabs button{flex:1;padding:9px}
+  main{padding-left:10px;padding-right:10px}
+  .summary,.card{padding:12px 14px}
+  details.group>summary{padding:12px 14px}.gbody{padding:0 12px 14px}
+  textarea{font-size:16px}
+}
+@media print{
+  header,.tools,.toast,.cal,.periods,.cal-head button{display:none!important}
+  body{background:#fff}.card,.stat{border-color:#ccc}
+  textarea{border:none;background:none}
+}
+</style>
+</head>
+<body>
+<div id="lock" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px">
+  <form id="lockForm" style="max-width:340px;width:100%;text-align:center">
+    <img src="icon-192.png" alt="" width="72" height="72" style="border-radius:16px">
+    <h1 style="margin:14px 0 4px">Ditari Elektronik</h1>
+    <p style="font:14px system-ui,sans-serif;color:var(--muted);margin:0 0 18px">Shkruaj kodin e hyrjes që ke marrë.</p>
+    <input id="lockCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"
+      style="width:100%;font:600 18px system-ui,sans-serif;letter-spacing:.08em;text-align:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)">
+    <button style="width:100%;margin-top:10px;padding:12px;font-size:16px;background:var(--accent);color:#fff;border-color:var(--accent)">Hyr</button>
+    <p id="lockErr" style="font:13px system-ui,sans-serif;color:#b3261e;min-height:1.2em;margin:10px 0 0"></p>
+  </form>
+</div>
+<header>
+  <div class="bar">
+    <h1>Ditari Elektronik<small>Akropoli i Ri · plotësimi i përditshëm</small></h1>
+    <div class="nav" id="dayNav">
+      <button id="prev" title="Dita e kaluar">‹</button>
+      <input type="date" id="datePick">
+      <button id="next" title="Dita tjetër">›</button>
+      <button id="todayBtn">Sot</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button data-view="day" class="on">Dita</button>
+    <button data-view="history">Përmbledhja</button>
+  </div>
+</header>
+
+<main>
+  <div id="dayView">
+    <div class="summary">
+      <div class="badge" id="badge">0<small>shënime</small></div>
+      <div>
+        <div class="date" id="dateTxt"></div>
+        <div class="meta" id="metaTxt"></div>
+      </div>
+    </div>
+    <div id="groups"></div>
+  </div>
+
+  <div id="historyView" class="hidden">
+    <div class="cal-head">
+      <div class="m" id="perTitle"></div>
+      <button id="calPrev" title="Periudha e kaluar">‹</button><button id="calNext" title="Periudha tjetër">›</button>
+    </div>
+    <div class="periods">
+      <button id="p1">1 – 15</button>
+      <button id="p2">16 – fund</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <h2>Përmbledhja ime e periudhës</h2>
+      <p class="hint">Shkruaj këtu përfundimet e tua për këto ditë.</p>
+      <textarea id="perNote" style="min-height:120px"></textarea>
+    </div>
+    <div class="card digest">
+      <h2>Shënimet e periudhës sipas pikave</h2>
+      <p class="hint">Të mbledhura automatikisht nga ditët e periudhës.</p>
+      <div id="digest"></div>
+    </div>
+    <div class="tools">
+      <button onclick="window.print()">Printo përmbledhjen</button>
+      <button id="exportBtn">Shkarko kopjen rezervë</button>
+      <button id="importBtn">Ngarko kopjen rezervë</button>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast">U ruajt</div>
+
+
+<script id="app">
+function startApp(SCHEMA){
+
+/* ---------- Ruajtja ---------- */
+const KEY = "ditari-akropoli-v1";
+let db = JSON.parse(localStorage.getItem(KEY) || "{}");
+db.days ||= {}; db.weeks ||= {}; db.open ||= {}; db.periods ||= {}; db.persist ||= {};
+const persist = () => localStorage.setItem(KEY, JSON.stringify(db));
+const save = () => { persist(); toast("U ruajt"); };
+
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const weekKey = d => { const t = new Date(d); t.setDate(t.getDate()-(t.getDay()+6)%7); return iso(t); };
+const MUAJT = ["janar","shkurt","mars","prill","maj","qershor","korrik","gusht","shtator","tetor","nëntor","dhjetor"];
+const DITET = ["e diel","e hënë","e martë","e mërkurë","e enjte","e premte","e shtunë"];
+const longDate = d => `${DITET[d.getDay()]}, ${d.getDate()} ${MUAJT[d.getMonth()]} ${d.getFullYear()}`;
+const shortDate = s => { const d = parse(s); return `${d.getDate()} ${MUAJT[d.getMonth()].slice(0,3)}`; };
+
+const allItems = SCHEMA.flatMap(g => g.parts.flatMap(p => p.items));
+const txt = v => typeof v === "string" ? v.trim() : "";
+/* scope "persist": vlera mbetet çdo ditë derisa ta ndryshosh; ruhet historia e ndryshimeve */
+function persistVal(date, item){
+  const arr = db.persist[item.id] || []; let v = "";
+  for (const e of arr) if (e.from <= date) v = e.v;
+  return txt(v);
+}
+function setVal(date, item, value){
+  if (item.scope!=="persist"){ store(date,item)[item.id] = value; return; }
+  const arr = db.persist[item.id] ||= [];
+  const e = arr.find(x => x.from===date);
+  if (e) e.v = value; else { arr.push({from:date, v:value}); arr.sort((a,b)=>a.from<b.from?-1:1); }
+}
+function store(date, item){
+  if (item.scope==="week") return db.weeks[weekKey(parse(date))] ||= {};
+  return db.days[date] ||= {};
+}
+function getVal(date, item){
+  if (item.scope==="persist") return persistVal(date, item);
+  const src = item.scope==="week" ? db.weeks[weekKey(parse(date))] : db.days[date];
+  return src ? txt(src[item.id]) : "";
+}
+const dayNotes = date => { const d = db.days[date]; return d ? allItems.filter(i => !i.scope && txt(d[i.id])).length : 0; };
+
+/* ---------- Dita ---------- */
+let current = iso(new Date());
+const $ = id => document.getElementById(id);
+
+function autoGrow(ta){ ta.style.height="auto"; ta.style.height = ta.scrollHeight+2+"px"; }
+function bindText(ta, item, onChange){
+  ta.value = getVal(current,item);
+  let t; ta.addEventListener("input", () => {
+    autoGrow(ta); clearTimeout(t);
+    t = setTimeout(() => { setVal(current,item,ta.value); save(); onChange && onChange(); updateCounts(); }, 400);
+  });
+  requestAnimationFrame(() => autoGrow(ta));
+}
+
+function renderDay(){
+  $("datePick").value = current;
+  $("dateTxt").textContent = longDate(parse(current));
+  const wk = parse(weekKey(parse(current))), we = new Date(wk); we.setDate(we.getDate()+6);
+  const d = parse(current).getDate();
+  $("metaTxt").textContent = `Java ${wk.getDate()}.${wk.getMonth()+1} – ${we.getDate()}.${we.getMonth()+1} · periudha ${d<=15?"1–15":"16–fund"}` + (current===iso(new Date())?" · sot":"");
+
+  const root = $("groups"); root.innerHTML = "";
+  for (const g of SCHEMA){
+    const det = document.createElement("details");
+    det.className = "group"; det.open = db.open[g.id] !== false;
+    det.addEventListener("toggle", () => { db.open[g.id] = det.open; persist(); });
+    det.innerHTML = `<summary><div><div class="gtitle">${g.title}</div><div class="gsub">${g.sub}</div></div><span class="count" data-g="${g.id}"></span></summary>`;
+    const body = document.createElement("div"); body.className = "gbody";
+    for (const p of g.parts){
+      body.insertAdjacentHTML("beforeend", p.title ? `<h3>${p.title}${p.tag?`<span class="tag">· ${p.tag}</span>`:""}</h3>` : `<div style="height:8px"></div>`);
+      for (const it of p.items){
+        if (it.type==="check"){            // pikë kujtese + shënim sipas dëshirës
+          const box = document.createElement("div"); box.className = "point";
+          box.innerHTML = `<div class="ptxt"><i class="dot"></i><span></span><em class="add">+ shkruaj</em></div>`;
+          box.querySelector("span").textContent = it.label;
+          if (it.scope==="persist") box.querySelector("span").insertAdjacentHTML("beforeend", ` <em class="keep">· mbetet çdo ditë derisa ta ndryshosh</em>`);
+          const ta = document.createElement("textarea"); ta.placeholder = it.scope==="persist" ? `Shkruaj ${it.label.toLowerCase()}n tënde…` : "Shënimi yt (sipas dëshirës)…";
+          box.append(ta);
+          const mark = () => box.classList.toggle("has", !!ta.value.trim());
+          bindText(ta, it, mark); mark();
+          box.querySelector(".ptxt").onclick = () => {
+            if (box.classList.contains("has")) { ta.focus(); return; }
+            box.classList.toggle("open");
+            if (box.classList.contains("open")) { autoGrow(ta); ta.focus(); }
+          };
+          ta.addEventListener("blur", () => { if (!ta.value.trim()) box.classList.remove("open"); });
+          body.append(box);
+        } else {
+          const f = document.createElement("div"); f.className = "field";
+          f.innerHTML = `<label>${it.label} ${it.hint?`<em>${it.hint}</em>`:""}${it.scope==="week"?' <em>· vlen për gjithë javën</em>':""}</label>`;
+          const ta = document.createElement("textarea"); if (it.big) ta.style.minHeight = "120px";
+          bindText(ta, it); f.append(ta); body.append(f);
+        }
+      }
+    }
+    det.append(body); root.append(det);
+  }
+  updateCounts();
+}
+
+function updateCounts(){
+  for (const g of SCHEMA){
+    const items = g.parts.flatMap(p => p.items);
+    const n = items.filter(i => getVal(current,i)).length;
+    const el = document.querySelector(`.count[data-g="${g.id}"]`);
+    if (el){ el.textContent = n ? `${n} shënim${n>1?"e":""}` : "—"; el.classList.toggle("has", n>0); }
+  }
+  const n = allItems.filter(i => i.scope!=="persist" && getVal(current,i)).length;
+  $("badge").innerHTML = `${n}<small>shënim${n===1?"":"e"}</small>`;
+}
+
+/* ---------- Përmbledhja: 1–15 dhe 16–fund ---------- */
+let per = { y:0, m:0, half:1 };
+function setPeriodFrom(dateStr){ const d = parse(dateStr); per = { y:d.getFullYear(), m:d.getMonth(), half: d.getDate()<=15 ? 1 : 2 }; }
+function periodDates(){
+  const last = new Date(per.y, per.m+1, 0).getDate();
+  const [a,b] = per.half===1 ? [1,15] : [16,last];
+  const out = []; for (let d=a; d<=b; d++) out.push(iso(new Date(per.y, per.m, d))); return out;
+}
+const periodKey = () => `${per.y}-${pad(per.m+1)}-${per.half===1?"A":"B"}`;
+
+function renderHistory(){
+  const last = new Date(per.y, per.m+1, 0).getDate();
+  $("perTitle").textContent = `${MUAJT[per.m]} ${per.y} · ${per.half===1 ? "1 – 15" : `16 – ${last}`}`;
+  $("p1").classList.toggle("on", per.half===1); $("p2").classList.toggle("on", per.half===2);
+  $("p2").textContent = `16 – ${last}`;
+  const dates = periodDates(), inPer = new Set(dates);
+
+  // kalendari i muajit, periudha e zgjedhur e theksuar
+  const cal = $("cal"); cal.innerHTML = "";
+  ["Hë","Ma","Më","En","Pr","Sh","Di"].forEach(d => cal.insertAdjacentHTML("beforeend",`<div class="dn">${d}</div>`));
+  const first = (new Date(per.y, per.m, 1).getDay()+6)%7, today = iso(new Date());
+  for (let i=0;i<first;i++) cal.insertAdjacentHTML("beforeend",`<div class="d empty"></div>`);
+  for (let d=1; d<=last; d++){
+    const ds = iso(new Date(per.y, per.m, d)), n = dayNotes(ds);
+    const el = document.createElement("div");
+    el.className = "d" + (inPer.has(ds)?"":" out") + (n?" has":"") + (ds===today?" today":"");
+    el.innerHTML = `${d}${n?`<small>${n}</small>`:""}`;
+    el.onclick = () => { current = ds; switchView("day"); };
+    cal.append(el);
+  }
+
+  // statistika
+  const filled = dates.filter(dayNotes);
+  const total = filled.reduce((a,d) => a+dayNotes(d), 0);
+  const weeks = [...new Set(dates.map(d => weekKey(parse(d))))];
+  $("stats").innerHTML = [
+    [`${filled.length}/${dates.length}`, "ditë me shënime"], [total, "shënime gjithsej"],
+    [weeks.length, "javë në periudhë"]
+  ].map(([b,s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  // përmbledhja e shkruar
+  const pn = $("perNote"); pn.value = db.periods[periodKey()] || ""; autoGrow(pn);
+  pn.oninput = () => { autoGrow(pn); clearTimeout(pn._t); pn._t = setTimeout(() => { db.periods[periodKey()] = pn.value; save(); }, 400); };
+
+  // shënimet sipas pikave
+  const dg = $("digest"); dg.innerHTML = ""; let any = false;
+  for (const g of SCHEMA){
+    let gHtml = document.createElement("div"), gAny = false;
+    gHtml.innerHTML = `<h3>${g.title}</h3>`;
+    for (const it of g.parts.flatMap(p => p.items)){
+      const notes = it.scope==="persist"
+        ? dates.map((d,i) => { const v = persistVal(d,it); return [i===0 ? `nga ${shortDate(d)}` : shortDate(d), v !== (i ? persistVal(dates[i-1],it) : "") ? v : ""]; })
+        : it.scope==="week"
+        ? weeks.map(w => [`java ${shortDate(w)}`, txt((db.weeks[w]||{})[it.id])])
+        : dates.map(d => [shortDate(d), txt((db.days[d]||{})[it.id])]);
+      const got = notes.filter(([,v]) => v); if (!got.length) continue;
+      gAny = any = true;
+      const blk = document.createElement("div");
+      blk.innerHTML = `<div class="item"></div>`; blk.firstChild.textContent = it.label;
+      for (const [k,v] of got){
+        const row = document.createElement("div"); row.className = "note";
+        row.innerHTML = `<b></b><span></span>`; row.children[0].textContent = k; row.children[1].textContent = v;
+        blk.append(row);
+      }
+      gHtml.append(blk);
+    }
+    if (gAny) dg.append(gHtml);
+  }
+  if (!any) dg.innerHTML = `<p class="empty-msg">Asnjë shënim në këtë periudhë ende.</p>`;
+}
+
+function movePeriod(step){
+  per.half += step;
+  if (per.half>2){ per.half=1; per.m++; } if (per.half<1){ per.half=2; per.m--; }
+  if (per.m>11){ per.m=0; per.y++; } if (per.m<0){ per.m=11; per.y--; }
+  renderHistory();
+}
+
+/* ---------- Navigimi ---------- */
+function shift(n){ const d=parse(current); d.setDate(d.getDate()+n); current=iso(d); renderDay(); }
+$("prev").onclick = () => shift(-1);
+$("next").onclick = () => shift(1);
+$("todayBtn").onclick = () => { current = iso(new Date()); switchView("day"); };
+$("datePick").onchange = e => { if (e.target.value){ current = e.target.value; switchView("day"); } };
+$("calPrev").onclick = () => movePeriod(-1);
+$("calNext").onclick = () => movePeriod(1);
+$("p1").onclick = () => { per.half=1; renderHistory(); };
+$("p2").onclick = () => { per.half=2; renderHistory(); };
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => switchView(b.dataset.view));
+function switchView(v){
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.view===v));
+  $("dayView").classList.toggle("hidden", v!=="day");
+  $("historyView").classList.toggle("hidden", v!=="history");
+  $("dayNav").style.display = v==="day" ? "" : "none";
+  if (v==="day") renderDay(); else { setPeriodFrom(current); renderHistory(); }
+  scrollTo(0,0);
+}
+
+/* ---------- Kopja rezervë ---------- */
+$("exportBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));
+  a.download = `ditari-${iso(new Date())}.json`; a.click();
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{
+    const d = JSON.parse(await f.text()); if (!d.days) throw 0;
+    if (!confirm("Kopja rezervë do të bashkohet me të dhënat aktuale. Vazhdo?")) return;
+    Object.assign(db.days, d.days); Object.assign(db.weeks, d.weeks||{}); Object.assign(db.periods, d.periods||{}); Object.assign(db.persist, d.persist||{});
+    save(); renderHistory(); toast("Kopja u ngarkua");
+  }catch{ alert("Skedari nuk është kopje e vlefshme e ditarit."); }
+  e.target.value = "";
+};
+
+let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),1100); }
+document.addEventListener("keydown", e => {
+  if (e.target.tagName==="TEXTAREA" || e.target.tagName==="INPUT" || $("dayView").classList.contains("hidden")) return;
+  if (e.key==="ArrowLeft") shift(-1); if (e.key==="ArrowRight") shift(1);
+});
+renderDay();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+}
+</script>
+<script id="lockjs">
+const LOCK = {"n":250000,"i":"grKMvf6jniikGQ4t","c":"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","k":[{"s":"afS5Wndm49cGDXAAqZuOaQ==","i":"qpJ7ulqgY/lH5zL0","c":"6KJCwugAVrtQuJmjt7lkg1bVAC3+hQX6xZA3HNJ4t5/EQADrR8OsBvUwkqiKtFzF"}]};
+(() => {
+  const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), te = new TextEncoder(), S = crypto.subtle;
+  async function tryCode(code){
+    code = code.trim().toUpperCase();
+    const base = await S.importKey("raw", te.encode(code), "PBKDF2", false, ["deriveKey"]);
+    for (const k of LOCK.k){
+      try{
+        const kek = await S.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:ub(k.s),iterations:LOCK.n}, base, {name:"AES-GCM",length:256}, false, ["decrypt"]);
+        const raw = await S.decrypt({name:"AES-GCM",iv:ub(k.i)}, kek, ub(k.c));
+        const ck = await S.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+        return new TextDecoder().decode(await S.decrypt({name:"AES-GCM",iv:ub(LOCK.i)}, ck, ub(LOCK.c)));
+      }catch(e){}
+    }
+    return null;
+  }
+  async function open(code, quiet){
+    const t = await tryCode(code);
+    if (t === null){ localStorage.removeItem("ditari-kodi"); if(!quiet) document.getElementById("lockErr").textContent = "Kodi nuk është i saktë."; return; }
+    localStorage.setItem("ditari-kodi", code.trim().toUpperCase());
+    document.getElementById("lock").remove();
+    startApp(new Function("return " + t)());
+  }
+  document.getElementById("lockForm").onsubmit = e => { e.preventDefault(); document.getElementById("lockErr").textContent = "Duke kontrolluar…"; open(document.getElementById("lockCode").value); };
+  const saved = localStorage.getItem("ditari-kodi");
+  if (saved) open(saved, true);
+})();
+</script>
+</body>
+</html>
